@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Kuchenny</title>
+
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            var historyTraversal = event.persisted || 
+                                   (typeof window.performance != "undefined" && 
+                                    window.performance.navigation.type === 2);
+            if (historyTraversal) {
+                window.location.reload();
+            }
+        });
+    </script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff8f0; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        h1 {
+            color: #d35400; 
+            font-weight: 300;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .menu-grid {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap; 
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 220px;
+        }
+
+        .modern-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(221, 36, 118, 0.3);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .modern-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(221, 36, 118, 0.5);
+            background: linear-gradient(135deg, #e04524 0%, #c41c66 100%);
+        }
+
+        .tooltip-container {
+            position: relative;
+            margin-top: 15px;
+            cursor: help;
+        }
+
+        .question-mark {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            background-color: #ebdcb2;
+            color: #d35400;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .tooltip-container:hover .question-mark {
+            background-color: #FF512F;
+            color: white;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            top: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tooltip-text::after {
+            content: "";
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: transparent transparent #333 transparent;
+        }
+
+        .tooltip-container:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .logout-link {
+            display: block;
+            margin-top: 60px;
+            color: #888;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .logout-link:hover {
+            color: #d35400;
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Panel Kuchenny</h1>
+
+    <div class="menu-grid">
+        
+        <div class="menu-item">
+            <a href="/magazyn" class="modern-btn">Sprawdź Zapasy</a>
+            <div class="tooltip-container">
+                <span class="question-mark">?</span>
+                <span class="tooltip-text">
+                    Podgląd dostępności składników.
+                </span>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <a href="/zamowienia_kuchnia" class="modern-btn">Ostatnie Zamówienia</a>
+            <div class="tooltip-container">
+                <span class="question-mark">?</span>
+                <span class="tooltip-text">
+                    Lista dań do przygotowania z dzisiaj.
+                </span>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <a href="/aktualizuj_magazyn" class="modern-btn">Aktualizuj stany magazynowe</a>
+            <div class="tooltip-container">
+                <span class="question-mark">?</span>
+                <span class="tooltip-text">
+                    Ręczna korekta stanów magazynowych (dostawy, straty).
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <a href="/logout" class="logout-link">Zakończ zmianę</a>
+</div>
+
+</body>
+</html>

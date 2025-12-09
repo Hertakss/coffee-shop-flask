@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Dodaj Pracownika</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(118, 75, 162, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            text-decoration: none;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da; color: #721c24; 
+            padding: 10px; border-radius: 5px; margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Nowy Pracownik</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% if category == 'error' %}
+            <div class="alert-error">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Imię</label>
+            <input type="text" name="imie" placeholder="Np. Anna" required>
+        </div>
+
+        <div class="form-group">
+            <label>Nazwisko</label>
+            <input type="text" name="nazwisko" placeholder="Np. Kowalska" required>
+        </div>
+
+        <div class="form-group">
+            <label>Stanowisko</label>
+            <select name="stanowisko">
+                <option value="Kasjer">Kasjer</option>
+                <option value="Barista">Barista</option>
+                <option value="Menedżer">Menedżer</option>
+                <option value="Kucharz">Kucharz</option>
+                <option value="Pomoc Kuchenna">Pomoc Kuchenna</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="email@kawiarnia.pl" required>
+        </div>
+
+        <div class="form-group">
+            <label>Telefon</label>
+            <input type="text" name="telefon" placeholder="Np. 123-456-789" required>
+        </div>
+
+        <div class="form-group">
+            <label>Data Zatrudnienia</label>
+            <input type="date" name="data_zatrudnienia" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Zatrudnij (Zapisz w Bazie)</button>
+    </form>
+
+    <a href="{{ url_for('pracownicy') }}" class="btn-back">Anuluj i wróć</a>
+</div>
+
+</body>
+</html>

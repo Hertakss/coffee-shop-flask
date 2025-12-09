@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Historia Transakcji</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #333; text-align: center; margin-bottom: 30px; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; font-size: 0.95rem; }
+
+        th { background-color: #6c757d; color: white; font-weight: 600; }
+
+        .type-faktura { color: #2980b9; font-weight: bold; }
+        .type-paragon { color: #27ae60; font-weight: bold; }
+
+        tr:hover { background-color: #f9f9f9; }
+
+        .btn-back {
+            display: block; width: 200px; margin: 0 auto; padding: 12px;
+            text-align: center; background-color: #6c757d; color: white;
+            text-decoration: none; border-radius: 8px; font-weight: bold;
+        }
+        .btn-back:hover { background-color: #5a6268; }
+
+        .role-badge {
+            display: inline-block; padding: 5px 10px; border-radius: 5px;
+            background: #eee; color: #555; font-size: 0.8rem; margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Historia Faktur i Paragonów</h1>
+    
+    <div style="text-align:center;">
+        <span class="role-badge">
+            Zalogowano jako: <strong>{{ session.get('role')|upper }}</strong>
+        </span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Typ</th>
+                <th>Kwota Brutto</th>
+                
+                {% if session.get('role') == 'admin' %}
+                    <th style="background-color: #764ba2;">NIP</th>
+                    <th style="background-color: #764ba2;">Klient / Firma</th>
+                    <th style="background-color: #764ba2;">Adres</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for dok in faktury %}
+            <tr>
+                <td style="color: #888;">#{{ dok.id_faktury }}</td>
+                <td>{{ dok.data_wystawienia }}</td>
+                <td>
+                    {% if 'Faktura' in dok.typ %}
+                        <span class="type-faktura"> {{ dok.typ }}</span>
+                    {% else %}
+                        <span class="type-paragon"> {{ dok.typ }}</span>
+                    {% endif %}
+                </td>
+                <td><strong>{{ dok.kwota_brutto }} zł</strong></td>
+
+                {% if session.get('role') == 'admin' %}
+                    <td>
+                        {% if dok.nip %}{{ dok.nip }}{% else %}<span style="color:#ccc;">-</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if dok.nazwa_klienta %}{{ dok.nazwa_klienta }}{% else %}<span style="color:#ccc;">Klient detaliczny</span>{% endif %}
+                    </td>
+                    <td style="font-size: 0.85rem; color: #666;">
+                        {% if dok.adres %}{{ dok.adres }}{% else %}-{% endif %}
+                    </td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align:center; padding: 30px; color: #999;">
+                    Brak historii transakcji.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ powrot_url }}" class="btn-back">⬅ Powrót do Panelu</a>
+
+</div>
+
+</body>
+</html>

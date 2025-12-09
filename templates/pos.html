@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>POS - Kasjer</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background-color: #f4f7f6; }
+        .products-section { flex: 2; padding: 20px; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 15px; }
+        .cart-section { flex: 1; background-color: white; border-left: 1px solid #ddd; display: flex; flex-direction: column; padding: 20px; box-shadow: -5px 0 15px rgba(0,0,0,0.05); }
+
+        .product-card {
+            background: white; border-radius: 12px; width: 140px; height: 140px;
+            display: flex; flex-direction: column; justify-content: space-between; padding: 15px;
+            cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s, border 0.2s;
+            border: 2px solid transparent;
+        }
+        .product-card:hover { transform: translateY(-3px); border-color: #007bff; }
+        .product-name { font-weight: 600; color: #333; font-size: 0.95rem; }
+        .product-price { font-weight: bold; color: #007bff; font-size: 1.1rem; align-self: flex-end; }
+        .product-stock { font-size: 0.75rem; color: #aaa; }
+        .stock-ok { color: #27ae60; } .stock-low { color: #e67e22; }
+
+        .cart-items { flex: 1; overflow-y: auto; margin-bottom: 20px; }
+        .cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .item-controls button { background: #eee; border: none; width: 25px; height: 25px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .cart-total { font-size: 1.5rem; font-weight: bold; text-align: right; margin-bottom: 20px; color: #2c3e50; }
+        
+        .btn-pay {
+            width: 100%; padding: 20px; background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white; border: none; border-radius: 10px; font-size: 1.3rem; font-weight: bold;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .btn-pay:hover { transform: scale(1.02); }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal {
+            background: white; width: 500px; padding: 30px; border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from {transform: translateY(20px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+
+        .modal h2 { margin-top: 0; color: #333; margin-bottom: 20px; text-align: center; }
+        .section-label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 0.9rem; }
+        
+        .selector-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        
+        .option-btn {
+            flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 8px;
+            text-align: center; cursor: pointer; font-weight: bold; color: #777; transition: all 0.2s;
+        }
+        .option-btn:hover { background-color: #f9f9f9; }
+        
+        .option-btn.active-doc { border-color: #007bff; background-color: #e3f2fd; color: #007bff; }
+        
+        .option-btn.active-pay { border-color: #27ae60; background-color: #e8f8f5; color: #27ae60; }
+
+        .invoice-form { display: none; margin-bottom: 20px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        .invoice-form label { display: block; font-size: 0.85rem; color: #666; margin-top: 8px; }
+        .invoice-form input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-cancel { flex: 1; padding: 12px; background: #eee; border: none; border-radius: 8px; cursor: pointer; }
+        .btn-confirm { flex: 1; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        
+        .total-display { text-align: center; font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <div class="products-section">
+        {% for p in produkty %}
+        <div class="product-card" onclick="addToCart({{ p.id_produktu }}, '{{ p.nazwa }}', {{ p.cena_brutto }}, {{ p.ilosc_w_magazynie }})">
+            <div>
+                <div class="product-name">{{ p.nazwa }}</div>
+                <div class="product-stock {{ 'stock-ok' if p.ilosc_w_magazynie > 10 else 'stock-low' }}">
+                    Stan: {{ p.ilosc_w_magazynie }}
+                </div>
+            </div>
+            <div class="product-price">{{ p.cena_brutto }} zł</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-section">
+        <h2>Koszyk</h2>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-total">Suma: <span id="totalSum">0.00</span> PLN</div>
+        <button class="btn-pay" onclick="openPaymentModal()">Zapłać</button>
+        <a href="/dashboard/kasjer" style="text-align:center; margin-top:15px; color:#888; text-decoration:none;">Anuluj</a>
+    </div>
+
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <h2>Finalizacja Transakcji</h2>
+            <div class="total-display">Do zapłaty: <span id="modalTotal">0.00</span> PLN</div>
+
+            <label class="section-label">Typ dokumentu:</label>
+            <div class="selector-row">
+                <div class="option-btn active-doc" id="btnParagon" onclick="setDocType('paragon')">Paragon</div>
+                <div class="option-btn" id="btnFaktura" onclick="setDocType('faktura')">Faktura VAT</div>
+            </div>
+
+            <div class="invoice-form" id="invoiceForm">
+                <label>NIP:</label> <input type="text" id="nip" placeholder="NIP bez kresek">
+                <label>Nazwa Firmy:</label> <input type="text" id="companyName" placeholder="Pełna nazwa">
+                <label>Adres:</label> <input type="text" id="address" placeholder="Ulica, Miasto">
+            </div>
+
+            <label class="section-label">Metoda płatności:</label>
+            <div class="selector-row">
+                <div class="option-btn active-pay" id="payCash" onclick="setPaymentMethod('gotowka')">Gotówka</div>
+                <div class="option-btn" id="payCard" onclick="setPaymentMethod('karta')">Karta</div>
+                <div class="option-btn" id="payBlik" onclick="setPaymentMethod('blik')">BLIK</div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closePaymentModal()">Wróć</button>
+                <button class="btn-confirm" onclick="submitOrder()">Zatwierdź Płatność</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let currentDocType = 'paragon';
+        let currentPaymentMethod = 'gotowka';
+
+        function addToCart(id, name, price, stock) {
+            let existing = cart.find(item => item.id === id);
+            if (existing) { existing.quantity++; } 
+            else { cart.push({ id: id, name: name, price: price, quantity: 1 }); }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div><strong>${item.name}</strong><br>${item.price} zł x ${item.quantity}</div>
+                        <div class="item-controls">
+                            <button onclick="changeQty(${index}, -1)">-</button>
+                            <button onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('totalSum').innerText = total.toFixed(2);
+            document.getElementById('modalTotal').innerText = total.toFixed(2);
+        }
+
+        function changeQty(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) cart.splice(index, 1);
+            renderCart();
+        }
+
+        function openPaymentModal() {
+            if (cart.length === 0) { alert("Koszyk jest pusty!"); return; }
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function setDocType(type) {
+            currentDocType = type;
+            document.getElementById('btnParagon').classList.remove('active-doc');
+            document.getElementById('btnFaktura').classList.remove('active-doc');
+            
+            if (type === 'paragon') {
+                document.getElementById('btnParagon').classList.add('active-doc');
+                document.getElementById('invoiceForm').style.display = 'none';
+            } else {
+                document.getElementById('btnFaktura').classList.add('active-doc');
+                document.getElementById('invoiceForm').style.display = 'block';
+            }
+        }
+
+        function setPaymentMethod(method) {
+            currentPaymentMethod = method;
+            document.getElementById('payCash').classList.remove('active-pay');
+            document.getElementById('payCard').classList.remove('active-pay');
+            document.getElementById('payBlik').classList.remove('active-pay');
+            
+            if (method === 'gotowka') document.getElementById('payCash').classList.add('active-pay');
+            if (method === 'karta') document.getElementById('payCard').classList.add('active-pay');
+            if (method === 'blik') document.getElementById('payBlik').classList.add('active-pay');
+        }
+
+        function submitOrder() {
+            let payload = {
+                items: cart,
+                doc_type: currentDocType,
+                payment_method: currentPaymentMethod,
+                invoice_data: {}
+            };
+
+            if (currentDocType === 'faktura') {
+                const nip = document.getElementById('nip').value;
+                const name = document.getElementById('companyName').value;
+                const address = document.getElementById('address').value;
+                if (!nip || !name) { alert("Proszę uzupełnić NIP i Nazwę firmy!"); return; }
+                payload.invoice_data = { nip: nip, nazwa: name, adres: address };
+            }
+
+            fetch('/api/zloz_zamowienie', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✅ Zapłacono: ${currentPaymentMethod.toUpperCase()}\n📄 Dokument: ${currentDocType.toUpperCase()}`);
+                    cart = [];
+                    renderCart();
+                    closePaymentModal();
+                    window.location.reload();
+                } else {
+                    alert("Błąd: " + data.message);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
