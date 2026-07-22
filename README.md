@@ -23,7 +23,7 @@ Do napisania aplikacji został wykorzystany Python/Flask, HTML5, CSS3, Jinja2 Te
 
 Aby uruchomić projekt lokalnie, trzeba posiadać wersję Python 3.10+ oraz menadżer pakietów pip.
 
-1. Klonujemy repozytorium: git clone [https://github.com/Hertakss/coffee-shop-flask.git](https://github.com/Hertakss/coffee-shop-flask.git)
+1. Klonujemy repozytorium.
 cd coffee-shop-flask
 2. Instalujemy wymagane zależności: pip install -r requirements.txt
 3. Uruchamiamy aplikację: python app.py
