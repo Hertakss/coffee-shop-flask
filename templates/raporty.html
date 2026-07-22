@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width:500px; text-align:center;">
+    <div class="card">
+        <h1>Generuj Raport</h1>
+        <p style="color:#888; margin-bottom:20px;">Wybierz dzień, aby pobrać podsumowanie PDF.</p>
+        
+        <form action="{{ url_for('generuj_raport_dzienny') }}" method="POST">
+            <label for="data" style="text-align:left;">Wybierz dzień:</label>
+            <input type="date" name="data_raportu" value="{{ dzisiaj }}" required style="font-size:1.2rem; text-align:center;">
+            
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:15px;">📥 Pobierz Raport PDF</button>
+        </form>
+        
+        <a href="/dashboard/admin" class="btn btn-secondary" style="width:100%; display:block; margin-top:15px; box-sizing:border-box;">Anuluj</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width:600px;">
+    <div class="card">
+        <h1>Edycja Danych</h1>
+        
+        <form method="POST">
+            <label>Imię:</label>
+            <input type="text" name="imie" value="{{ p.imie }}" required>
+
+            <label>Nazwisko:</label>
+            <input type="text" name="nazwisko" value="{{ p.nazwisko }}" required>
+
+            <label>Stanowisko:</label>
+            <select name="stanowisko">
+                <option value="Barista" {% if p.stanowisko == 'Barista' %}selected{% endif %}>Barista</option>
+                <option value="Kelner" {% if p.stanowisko == 'Kelner' %}selected{% endif %}>Kelner</option>
+                <option value="Kucharz" {% if p.stanowisko == 'Kucharz' %}selected{% endif %}>Kucharz</option>
+                <option value="Manager" {% if p.stanowisko == 'Manager' %}selected{% endif %}>Manager</option>
+                <option value="Kasjer" {% if p.stanowisko == 'Kasjer' %}selected{% endif %}>Kasjer</option>
+            </select>
+
+            <label>Email:</label>
+            <input type="email" name="email" value="{{ p.email }}" required>
+
+            <label>Telefon:</label>
+            <input type="text" name="telefon" value="{{ p.telefon }}" required>
+
+            <label>Data zatrudnienia:</label>
+            <input type="date" name="data_zatrudnienia" value="{{ p.data_zatrudnienia }}" required>
+
+            <button type="submit" class="btn btn-warning" style="width:100%;">Zapisz zmiany</button>
+            <a href="{{ url_for('pracownicy') }}" class="btn btn-secondary" style="width:100%; display:block; margin-top:10px; box-sizing:border-box;">Anuluj</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

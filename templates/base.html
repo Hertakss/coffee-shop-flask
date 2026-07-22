@@ -2,16 +2,25 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Coffee-Seller System</title>
+    <title>Coffee System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            var historyTraversal = event.persisted || (typeof window.performance != "undefined" && window.performance.navigation.type === 2);
+            if (historyTraversal) { window.location.reload(); }
+        });
+    </script>
 </head>
 <body>
     <div class="container">
-        {% with messages = get_flashed_messages() %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
-            <div style="color: red; margin-bottom: 10px; border: 1px solid red; padding: 10px; border-radius: 5px; background: #fff0f0;">
-              {% for message in messages %}{{ message }}<br>{% endfor %}
-            </div>
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'success' if category=='success' else 'error' }}">
+                  {{ message }}
+              </div>
+            {% endfor %}
           {% endif %}
         {% endwith %}
 

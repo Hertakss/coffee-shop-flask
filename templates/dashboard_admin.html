@@ -1,214 +1,67 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
+{% extends "base.html" %}
 
-    <meta charset="UTF-8">
-    <title>Panel Właściciela</title>
-
-    <script>
-        window.addEventListener("pageshow", function (event) {
-            var historyTraversal = event.persisted || 
-                                   (typeof window.performance != "undefined" && 
-                                    window.performance.navigation.type === 2);
-            if (historyTraversal) {
-                window.location.reload();
-            }
-        });
-    </script>
-
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-
-        .container {
-            text-align: center;
-            width: 100%;
-            max-width: 1000px;
-        }
-
-        h1 {
-            color: #2c3e50;
-            font-weight: 300;
-            margin-bottom: 40px;
-            font-size: 2.5rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .menu-grid {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            flex-wrap: wrap;
-        }
-
-        .menu-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 220px;
-        }
-
-        .modern-btn {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            height: 100px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            text-decoration: none;
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 15px;
-            box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3); 
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-
-        .modern-btn:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 25px rgba(118, 75, 162, 0.5);
-            background: linear-gradient(135deg, #5a6fd6 0%, #5e3c85 100%);
-        }
-
-        .tooltip-container {
-            position: relative;
-            margin-top: 15px;
-            cursor: help;
-        }
-
-        .question-mark {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            width: 30px;
-            height: 30px;
-            background-color: #dcdcdc;
-            color: #555;
-            border-radius: 50%;
-            font-weight: bold;
-            font-size: 16px;
-            transition: background 0.3s, color 0.3s;
-        }
-
-        .tooltip-container:hover .question-mark {
-            background-color: #764ba2; 
-            color: white;
-        }
-
-        .tooltip-text {
-            visibility: hidden;
-            width: 220px;
-            background-color: #2d3436;
-            color: #fff;
-            text-align: center;
-            border-radius: 8px;
-            padding: 12px;
-            position: absolute;
-            z-index: 1;
-            top: 125%;
-            left: 50%;
-            margin-left: -110px;
-            opacity: 0;
-            transition: opacity 0.3s, top 0.3s;
-            font-size: 0.9rem;
-            line-height: 1.4;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        .tooltip-text::after {
-            content: "";
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            margin-left: -5px;
-            border-width: 5px;
-            border-style: solid;
-            border-color: transparent transparent #2d3436 transparent;
-        }
-
-        .tooltip-container:hover .tooltip-text {
-            visibility: visible;
-            opacity: 1;
-            top: 120%; 
-        }
-
-        .logout-link {
-            display: block;
-            margin-top: 60px;
-            color: #7f8c8d;
-            text-decoration: none;
-            font-size: 0.95rem;
-            transition: color 0.2s;
-        }
-        .logout-link:hover {
-            color: #2c3e50;
-            text-decoration: underline;
-        }
-
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <h1>Panel Zarządzania</h1>
-
-    <div class="menu-grid">
-        
-        <div class="menu-item">
-            <a href="/raporty" class="modern-btn">Raporty i Finanse</a>
-            <div class="tooltip-container">
-                <span class="question-mark">?</span>
-                <span class="tooltip-text">
-                    Generuj zestawienia sprzedaży, analizuj zyski oraz przeglądaj statystyki finansowe kawiarni.
-                </span>
-            </div>
-        </div>
-
-        <div class="menu-item">
-            <a href="/pracownicy" class="modern-btn">Pracownicy</a>
-            <div class="tooltip-container">
-                <span class="question-mark">?</span>
-                <span class="tooltip-text">
-                    Zarządzaj kontami personelu, sprawdzaj listę zatrudnionych oraz ich dane kontaktowe.
-                </span>
-            </div>
-        </div>
-
-        <div class="menu-item">
-            <a href="/magazyn" class="modern-btn">Stan Magazynu</a>
-            <div class="tooltip-container">
-                <span class="question-mark">?</span>
-                <span class="tooltip-text">
-                    Podgląd zaawansowany stanów magazynowych, zarządzanie dostawami i terminami ważności.
-                </span>
-            </div>        
-        </div>
-
-        <div class="menu-item">
-            <a href="/faktury" class="modern-btn">Historia Transakcji</a>  
-            <div class="tooltip-container">
-                <span class="question-mark">?</span>
-                <span class="tooltip-text">
-                    Pełny wgląd w wystawione faktury i paragony. Szczegóły NIP i dane klientów.
-                </span>
-            </div>
-        </div>
-
-    </div>
-
-    <a href="/" class="logout-link">Wyloguj się z systemu</a>
+{% block content %}
+<div style="text-align:right; margin-bottom:20px;">
+    <a href="/logout" class="btn btn-secondary btn-sm">Wyloguj się</a>
 </div>
 
-</body>
-</html>
+<h1>Panel Administratora</h1>
+
+<div class="dashboard-grid">
+    
+    <div class="dashboard-item">
+        <a href="{{ url_for('magazyn') }}" class="dashboard-btn">
+            Magazyn
+            <span>Produkty i stany</span>
+        </a>
+        <div class="tooltip-container">
+            <span class="question-mark">?</span>
+            <span class="tooltip-text">Dodawaj nowe produkty, edytuj ceny i sprawdzaj terminy ważności.</span>
+        </div>
+    </div>
+
+    <div class="dashboard-item">
+        <a href="{{ url_for('pracownicy') }}" class="dashboard-btn">
+            Pracownicy
+            <span>Zarządzanie kadrą</span>
+        </a>
+        <div class="tooltip-container">
+            <span class="question-mark">?</span>
+            <span class="tooltip-text">Zatrudniaj nowych pracowników, edytuj ich dane i generuj loginy.</span>
+        </div>
+    </div>
+
+    <div class="dashboard-item">
+        <a href="{{ url_for('raporty') }}" class="dashboard-btn">
+            Raporty
+            <span>Finanse i statystyki</span>
+        </a>
+        <div class="tooltip-container">
+            <span class="question-mark">?</span>
+            <span class="tooltip-text">Generuj dzienne podsumowania sprzedaży w formacie PDF.</span>
+        </div>
+    </div>
+
+    <div class="dashboard-item">
+        <a href="{{ url_for('faktury') }}" class="dashboard-btn">
+            Dokumenty
+            <span>Faktury i Paragony</span>
+        </a>
+        <div class="tooltip-container">
+            <span class="question-mark">?</span>
+            <span class="tooltip-text">Przeglądaj historię wszystkich wystawionych dokumentów.</span>
+        </div>
+    </div>
+
+    <div class="dashboard-item">
+        <a href="{{ url_for('reklamacje_admin') }}" class="dashboard-btn">
+            Reklamacje
+            <span>Rozpatrywanie zgłoszeń</span>
+        </a>
+        <div class="tooltip-container">
+            <span class="question-mark">?</span>
+            <span class="tooltip-text">Zatwierdzaj lub odrzucaj reklamacje zgłoszone przez kasjerów.</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

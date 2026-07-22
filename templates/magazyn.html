@@ -1,286 +1,48 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Stan Magazynowy</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-        }
+{% extends "base.html" %}
 
-        .container {
-            width: 100%;
-            max-width: 1000px;
-            background-color: white;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
-            position: relative;
-        }
-
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            margin-bottom: 10px;
-            font-weight: 300;
-            font-size: 2.2rem;
-            letter-spacing: 1px;
-        }
-        
-        .subtitle {
-            text-align: center;
-            color: #7f8c8d;
-            margin-bottom: 40px;
-            font-size: 1rem;
-        }
-
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .search-box {
-            flex: 1;
-            position: relative;
-        }
-        
-        .search-box input {
-            width: 100%;
-            padding: 12px 15px 12px 40px;
-            border: 2px solid #e1e1e1;
-            border-radius: 10px;
-            font-size: 1rem;
-            transition: all 0.3s;
-            box-sizing: border-box;
-        }
-        
-        .search-box input:focus {
-            border-color: #007bff;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 16px;
-            height: 16px;
-            border: 2px solid #aaa;
-            border-radius: 50%;
-        }
-        .search-icon::after {
-            content: '';
-            position: absolute;
-            top: 12px;
-            left: 10px;
-            width: 6px;
-            height: 2px;
-            background-color: #aaa;
-            transform: rotate(45deg);
-        }
-
-        .btn-add {
-            padding: 12px 25px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
-            transition: transform 0.2s;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-add:hover {
-             transform: translateY(-2px);
-             box-shadow: 0 8px 20px rgba(118, 75, 162, 0.5);
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.03);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: white;
-        }
-
-        th {
-            background-color: #f8f9fa;
-            color: #6c757d;
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            padding: 15px;
-            text-align: left;
-            border-bottom: 2px solid #e9ecef;
-        }
-        
-        {% if session.get('role') == 'admin' %}
-        th { border-bottom-color: #764ba2; color: #5e3c85; }
-        {% endif %}
-
-        td {
-            padding: 15px;
-            border-bottom: 1px solid #eee;
-            color: #333;
-            vertical-align: middle;
-        }
-
-        tr:last-child td { border-bottom: none; }
-        tr:hover { background-color: #fafafa; }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: bold;
-        }
-
-        .status-ok { background-color: #e6fffa; color: #276749; border: 1px solid #b2f5ea; }      /* Zielony */
-        .status-low { background-color: #fffaf0; color: #9c4221; border: 1px solid #feebc8; }     /* Pomarańczowy */
-        .status-out { background-color: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }     /* Czerwony */
-
-        .date-text { color: #666; font-size: 0.9rem; }
-
-        .footer-actions {
-            margin-top: 30px;
-            text-align: center;
-        }
-
-        .btn-back {
-            display: inline-block;
-            padding: 12px 30px;
-            background-color: white;
-            color: #6c757d;
-            border: 2px solid #e1e1e1;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-
-        .btn-back:hover {
-            background-color: #f8f9fa;
-            border-color: #d1d1d1;
-            color: #495057;
-        }
-
-        .alert {
-            padding: 15px; margin-bottom: 20px; border-radius: 10px; text-align: center; font-weight: 500;
-        }
-        .alert-success { background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
-        .alert-error { background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
-
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <h1>Magazyn Główny</h1>
-    <div class="subtitle">Zarządzanie stanami magazynowymi i terminami ważności</div>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    <div class="toolbar">
-        <div class="search-box">
-            <div class="search-icon"></div>
-            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Szukaj produktu (np. Mleko)...">
-        </div>
-
-        {% if session.get('role') == 'admin' %}
-            <a href="/dodaj_produkt" class="btn-add">
-                <span></span> Dodaj Nowy Produkt
-            </a>
-        {% endif %}
-    </div>
-
-    <div class="table-wrapper">
-        <table id="magazynTable">
-            <thead>
-                <tr>
-                    <th style="width: 40%;">Nazwa Produktu</th>
-                    <th style="width: 30%;">Status Ilościowy</th>
-                    <th style="width: 30%;">Data Ważności Partii</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for stan in stany %}
-                <tr>
-                    <td style="font-weight: 600;">{{ stan.nazwa }}</td>
-                    
-                    <td>
-                        {% if stan.ilosc == 0 %}
-                            <span class="status-badge status-out">BRAK TOWARU (0)</span>
-                        {% elif stan.ilosc < 10 %}
-                            <span class="status-badge status-low">NISKI STAN ({{ stan.ilosc }})</span>
-                        {% else %}
-                            <span class="status-badge status-ok">DOSTĘPNY ({{ stan.ilosc }})</span>
-                        {% endif %}
-                    </td>
-                    
-                    <td class="date-text">{{ stan.data_waznosci }}</td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="3" style="text-align:center; padding: 40px; color: #999;">
-                        Magazyn jest pusty. Dodaj pierwsze produkty.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <div class="footer-actions">
-        <a href="{{ powrot_url }}" class="btn-back">⬅ Powrót do Panelu</a>
-    </div>
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <a href="{{ powrot_url }}" class="btn btn-secondary">← Wróć</a>
+    {% if session['role'] == 'admin' %}
+        <a href="{{ url_for('dodaj_produkt') }}" class="btn btn-primary">+ Dodaj Produkt</a>
+    {% endif %}
 </div>
 
-<script>
-    function filterTable() {
-        var input = document.getElementById("searchInput");
-        var filter = input.value.toUpperCase();
-        var table = document.getElementById("magazynTable");
-        var tr = table.getElementsByTagName("tr");
+<div class="card">
+    <h1>Stan Magazynowy</h1>
 
-        for (var i = 0; i < tr.length; i++) {
-            var td = tr[i].getElementsByTagName("td")[0];
-            if (td) {
-                var txtValue = td.textContent || td.innerText;
-                if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                    tr[i].style.display = "";
-                } else {
-                    tr[i].style.display = "none";
-                }
-            }       
-        }
-    }
-</script>
-
-</body>
-</html>
+    <table>
+        <thead>
+            <tr>
+                <th>Produkt</th>
+                <th>Ilość</th>
+                <th>Ważność</th>
+                {% if session['role'] == 'admin' %}<th>Akcje</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in stany %}
+            <tr>
+                <td style="font-weight:600;">{{ item.nazwa }}</td>
+                <td style="{{ 'color:var(--danger-color); font-weight:bold;' if item.ilosc < 10 else '' }}">
+                    {{ item.ilosc }} szt.
+                </td>
+                <td>{{ item.data_waznosci }}</td>
+                
+                {% if session['role'] == 'admin' %}
+                <td>
+                    <a href="{{ url_for('edytuj_pozycje', id_magazynu=item.id_magazynu) }}" class="btn btn-warning btn-sm">Edytuj</a>
+                    
+                    <form action="{{ url_for('usun_pozycje', id_magazynu=item.id_magazynu) }}" method="POST" style="display:inline;" onsubmit="return confirm('Usunąć tę partię?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Usuń</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align:center;">Magazyn pusty.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

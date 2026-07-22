@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Paragon</title>
+    <style>
+        /* Ustawienia strony */
+        body { 
+            font-family: 'Courier New', Courier, monospace; 
+            font-size: 13px; 
+            color: #000;
+            /* Symulujemy szerokość papieru paragonowego */
+            width: 300px; 
+            margin: 0;
+            padding: 10px;
+        }
+
+        /* Pomocnicze klasy */
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .bold { font-weight: bold; }
+
+        /* Linia przerywana (separator) */
+        .line { 
+            border-bottom: 1px dashed #000; 
+            margin: 8px 0; 
+            width: 100%;
+        }
+
+        /* Tabela produktów */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+        
+        td { 
+            vertical-align: top; 
+            padding: 2px 0; 
+        }
+
+        /* Sekcja podsumowania */
+        .total-row {
+            font-size: 16px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="center">
+        <div class="bold" style="font-size: 16px;">Kawiarnia COFFEE-SELLER</div>
+        <div>ul. Przykładowa 10, 00-000 Kielce</div>
+        <div>NIP: 111-222-33-44</div>
+        <br>
+        <div>Data: {{ faktura.data_wystawienia }}</div>
+        <div>Godz: {{ faktura.godzina }}</div>
+        <div>Kasa: 01 &nbsp;&nbsp; Kasjer: {{ faktura.kasjer }}</div>
+    </div>
+
+    <div class="line"></div>
+
+    <table>
+        {% for item in items %}
+        <tr>
+            <td colspan="2" class="bold">{{ item.nazwa }}</td>
+        </tr>
+        <tr>
+            <td>
+                {{ item.ilosc }} x {{ "%.2f"|format(item.cena_jedn_brutto) }}
+            </td>
+            <td class="right">
+                {{ "%.2f"|format(item.wartosc_brutto) }} A
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="line"></div>
+
+    <table style="width: 100%">
+        <tr class="total-row bold">
+            <td>SUMA PLN</td>
+            <td class="right">{{ "%.2f"|format(total_brutto) }}</td>
+        </tr>
+    </table>
+
+    <div class="line"></div>
+
+    <table style="width: 100%">
+        <tr>
+            <td>Sprzedaż opodatkowana A:</td>
+            <td class="right">{{ "%.2f"|format(total_netto) }}</td>
+        </tr>
+        <tr>
+            <td>PTU A (23%):</td>
+            <td class="right">{{ "%.2f"|format(total_vat) }}</td>
+        </tr>
+    </table>
+
+    <br>
+    <table style="width: 100%">
+        <tr>
+            <td class="bold">Rozliczenie płatności:</td>
+        </tr>
+        <tr>
+            <td>{{ faktura.metoda_platnosci }}</td>
+            <td class="right">{{ "%.2f"|format(total_brutto) }}</td>
+        </tr>
+    </table>
+
+    <div class="line"></div>
+
+    <div class="center">
+        <div class="bold">Nr paragonu: {{ '%06d' % faktura.id_zamowienia }}</div>
+        <div style="margin-top: 5px;">{{ faktura.id_faktury }} </div>
+        <br>
+        <div class="bold">DZIĘKUJEMY I ZAPRASZAMY PONOWNIE!</div>
+    </div>
+
+</body>
+</html>

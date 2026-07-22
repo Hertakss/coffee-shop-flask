@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Faktura</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            font-size: 14px; 
+            padding: 30px; 
+            color: #333;
+        }
+        
+        /* Nagłówek (Sprzedawca / Nabywca) */
+        .header-section {
+            width: 100%;
+            margin-bottom: 40px;
+        }
+        .box { 
+            width: 45%; 
+            display: inline-block; 
+            vertical-align: top; 
+            padding: 10px;
+            border-left: 4px solid #ddd; /* Ozdobny pasek z lewej */
+            background-color: #f9f9f9;
+        }
+        .seller-box { margin-right: 5%; }
+
+        h2 { 
+            margin-top: 0; 
+            border-bottom: 2px solid #333; 
+            padding-bottom: 10px; 
+            margin-bottom: 20px;
+        }
+
+        /* Tabela */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            margin-bottom: 30px;
+        }
+        th, td { 
+            border-bottom: 1px solid #ddd; 
+            padding: 10px; 
+            text-align: left; 
+        }
+        th { 
+            background-color: #f2f2f2; 
+            font-weight: bold;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* Sekcja podsumowania i płatności */
+        .summary-container {
+            width: 100%;
+            margin-top: 20px;
+            border-top: 2px solid #333;
+            padding-top: 20px;
+        }
+        
+        .payment-info {
+            width: 50%;
+            display: inline-block;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        .totals {
+            width: 48%;
+            display: inline-block;
+            vertical-align: top;
+            text-align: right;
+        }
+
+        .total-big {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e3f2fd; /* Lekki niebieski podkład */
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Faktura VAT nr: FV/{{ faktura.data_wystawienia[:4] }}/{{ faktura.id_faktury }}</h2>
+    
+    <p style="text-align: right; margin-bottom: 30px;">
+        Miejsce i data wystawienia: <strong>Kielce, {{ faktura.data_wystawienia }}</strong><br>
+        Data sprzedaży: {{ faktura.data_wystawienia }}
+    </p>
+
+    <div class="header-section">
+        <div class="box seller-box">
+            <strong>Sprzedawca:</strong><br>
+            Kawiarnia COFFEE-SELLER<br>
+            ul. Przykładowa 10, 00-000 Kielce<br>
+            NIP: 111-222-33-44
+        </div>
+        <div class="box">
+            <strong>Nabywca:</strong><br>
+            {{ faktura.nazwa_klienta }}<br>
+            {{ faktura.adres }}<br>
+            NIP: {{ faktura.nip }}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">Lp.</th>
+                <th style="width: 35%;">Nazwa towaru / usługi</th>
+                <th class="text-center">Ilość</th>
+                <th class="text-right">Cena netto</th>
+                <th class="text-center">VAT</th>
+                <th class="text-right">Kwota VAT</th>
+                <th class="text-right">Wartość brutto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.nazwa }}</td>
+                <td class="text-center">{{ item.ilosc }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.cena_netto_calosc / item.ilosc) }}</td> <td class="text-center">{{ item.vat_proc }}%</td>
+                <td class="text-right">{{ "%.2f"|format(item.kwota_vat) }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.wartosc_brutto) }} zł</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary-container">
+        <div class="payment-info">
+            <p><strong>Sposób zapłaty:</strong> {{ faktura.metoda_platnosci|capitalize }}</p>
+            <p><strong>Termin płatności:</strong> {{ faktura.data_wystawienia }}</p>
+            <p><strong>Status:</strong> <span style="color: green; font-weight: bold;">ZAPŁACONO</span></p>
+            <br>
+            <p style="font-size: 11px; color: #777;">
+                Dokument wystawiony elektronicznie.<br>
+                Kasjer: {{ faktura.kasjer }}
+            </p>
+        </div>
+
+        <div class="totals">
+            <p>Razem Netto: {{ "%.2f"|format(total_netto) }} zł</p>
+            <p>Razem VAT: {{ "%.2f"|format(total_vat) }} zł</p>
+            <div class="total-big">
+                DO ZAPŁATY: {{ "%.2f"|format(total_brutto) }} PLN
+            </div>
+            <p style="font-size: 11px; margin-top: 5px;">
+                Słownie: (kwota uregulowana)
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

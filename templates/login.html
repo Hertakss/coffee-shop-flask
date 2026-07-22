@@ -13,7 +13,6 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            
             background: linear-gradient(135deg, #36D1DC 0%, #5B86E5 100%);
             background-size: 400% 400%;
             animation: gradientBG 15s ease infinite;
@@ -118,7 +117,6 @@
             font-size: 0.85rem;
             color: #aaa;
         }
-
     </style>
 </head>
 <body>
@@ -126,6 +124,16 @@
     <div class="login-card">
         <h2>System POS</h2>
         <div class="subtitle">Zaloguj się, aby rozpocząć pracę</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="error-message" style="background-color: {{ '#d4edda' if category == 'success' else '#ffebee' }}; color: {{ '#155724' if category == 'success' else '#c62828' }};">
+                  {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
 
         {% if error %}
             <div class="error-message">

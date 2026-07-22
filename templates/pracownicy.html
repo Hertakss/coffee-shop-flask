@@ -1,181 +1,43 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Lista Pracowników</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
+{% extends "base.html" %}
 
-        .container {
-            width: 100%;
-            max-width: 1000px;
-            background-color: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <a href="/dashboard/admin" class="btn btn-secondary">← Wróć</a>
+    <a href="{{ url_for('dodaj_pracownika') }}" class="btn btn-primary">+ Dodaj Pracownika</a>
+</div>
 
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            font-weight: 600;
-        }
-
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        .btn-back {
-            display: block;
-            width: 200px;
-            margin: 0 auto;
-            padding: 12px;
-            text-align: center;
-            background-color: #6c757d;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: background 0.3s;
-        }
-
-        .btn-back:hover {
-            background-color: #5a6268;
-        }
-
-        .btn-add {
-            display: inline-block;
-            padding: 12px 25px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
-            transition: transform 0.2s;
-        }
-
-        .btn-add:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(118, 75, 162, 0.5);
-        }
-
-        .badge {
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: white;
-        }
-        .role-kasjer { background-color: #3498db; }    
-        .role-barista { background-color: #e67e22; }  
-        .role-menedzer { background-color: #9b59b6; }  
-        .role-kucharz { background-color: #e74c3c; }   
-        .role-inne { background-color: #95a5a6; }      
-
-        .alert-success {
-            background-color: #d4edda;
-            color: #155724;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            text-align: center;
-            border: 1px solid #c3e6cb;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <h1>Zespół Pracowników</h1>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert-success">
-            {{ message }}
-          </div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    {% if session.get('role') == 'admin' %}
-    <div style="text-align: right; margin-bottom: 15px;">
-        <a href="/dodaj_pracownika" class="btn-add">Zatrudnij Pracownika</a>
-    </div>
-    {% endif %}
+<div class="card">
+    <h1>Lista Pracowników</h1>
 
     <table>
         <thead>
             <tr>
-                <th>ID</th>
                 <th>Imię i Nazwisko</th>
                 <th>Stanowisko</th>
-                <th>Email</th>
-                <th>Telefon</th>
-                <th>Zatrudniony od</th>
+                <th>Kontakt</th>
+                <th>Zatrudnienie</th>
+                <th>Akcje</th>
             </tr>
         </thead>
         <tbody>
             {% for p in pracownicy %}
             <tr>
-                <td>#{{ p.id_pracownika }}</td>
                 <td><strong>{{ p.imie }} {{ p.nazwisko }}</strong></td>
-                <td>
-                    {% if 'Kasjer' in p.stanowisko %}
-                        <span class="badge role-kasjer">{{ p.stanowisko }}</span>
-                    {% elif 'Barista' in p.stanowisko %}
-                        <span class="badge role-barista">{{ p.stanowisko }}</span>
-                    {% elif 'Menedżer' in p.stanowisko or 'Menedzer' in p.stanowisko %}
-                        <span class="badge role-menedzer">{{ p.stanowisko }}</span>
-                    {% elif 'Kucharz' in p.stanowisko or 'Kuchni' in p.stanowisko %}
-                        <span class="badge role-kucharz">{{ p.stanowisko }}</span>
-                    {% else %}
-                        <span class="badge role-inne">{{ p.stanowisko }}</span>
-                    {% endif %}
-                </td>
-                <td>{{ p.email }}</td>
-                <td>{{ p.telefon }}</td>
+                <td>{{ p.stanowisko }}</td>
+                <td>{{ p.email }}<br><small>{{ p.telefon }}</small></td>
                 <td>{{ p.data_zatrudnienia }}</td>
+                <td>
+                    <a href="{{ url_for('edytuj_pracownika', id_pracownika=p.id_pracownika) }}" class="btn btn-warning btn-sm">Edytuj</a>
+                    
+                    <form action="{{ url_for('usun_pracownika', id_pracownika=p.id_pracownika) }}" method="POST" style="display:inline;" onsubmit="return confirm('Usunąć pracownika?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Usuń</button>
+                    </form>
+                </td>
             </tr>
             {% else %}
-            <tr>
-                <td colspan="6" style="text-align:center; color: #999; padding: 20px;">
-                    Brak pracowników w bazie danych.
-                </td>
-            </tr>
+            <tr><td colspan="5" style="text-align:center;">Brak pracowników.</td></tr>
             {% endfor %}
         </tbody>
     </table>
-
-    <a href="{{ url_for('dashboard_admin') }}" class="btn-back">⬅ Powrót do Panelu</a>
-
 </div>
-
-</body>
-</html>
+{% endblock %}

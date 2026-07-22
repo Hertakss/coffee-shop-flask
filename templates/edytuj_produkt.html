@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width:600px;">
+    <div class="card">
+        <h1>Edycja Pozycji</h1>
+        
+        <form method="POST">
+            <input type="hidden" name="id_produktu_hidden" value="{{ p.id_produktu }}">
+
+            <label>Nazwa produktu:</label>
+            <input type="text" name="nazwa" value="{{ p.nazwa }}" required>
+
+            <label>Kategoria:</label>
+            <select name="kategoria">
+                <option value="Kawa" {% if p.kategoria == 'Kawa' %}selected{% endif %}>Kawa</option>
+                <option value="Herbata" {% if p.kategoria == 'Herbata' %}selected{% endif %}>Herbata</option>
+                <option value="Ciasto" {% if p.kategoria == 'Ciasto' %}selected{% endif %}>Ciasto</option>
+                <option value="Inne" {% if p.kategoria == 'Inne' %}selected{% endif %}>Inne</option>
+            </select>
+
+            <label>Cena Brutto (PLN):</label>
+            <input type="number" step="0.01" name="cena_brutto" value="{{ p.cena_brutto }}" required>
+
+            <label>Stawka VAT (%):</label>
+            <select name="stawka_vat">
+                <option value="23" {% if p.stawka_VAT == 23 %}selected{% endif %}>23%</option>
+                <option value="8" {% if p.stawka_VAT == 8 %}selected{% endif %}>8%</option>
+                <option value="5" {% if p.stawka_VAT == 5 %}selected{% endif %}>5%</option>
+                <option value="0" {% if p.stawka_VAT == 0 %}selected{% endif %}>0%</option>
+            </select>
+
+            <hr style="margin: 20px 0; border:0; border-top:1px solid #eee;">
+            <h3 style="font-size:1rem; color:var(--primary-color);">Partia magazynowa</h3>
+
+            <label>Ilość w magazynie:</label>
+            <input type="number" name="ilosc" value="{{ p.ilosc }}" required>
+
+            <label>Data ważności:</label>
+            <input type="date" name="data_waznosci" value="{{ p.data_waznosci }}" required>
+
+            <button type="submit" class="btn btn-warning" style="width:100%;">Zapisz zmiany</button>
+            <a href="{{ url_for('magazyn') }}" class="btn btn-secondary" style="width:100%; display:block; margin-top:10px; box-sizing:border-box;">Anuluj</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

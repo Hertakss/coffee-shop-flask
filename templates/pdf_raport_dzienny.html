@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Raport Dzienny</title>
+    <style>
+        body { font-family: sans-serif; padding: 30px; color: #333; }
+        
+        /* Nagłówek */
+        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+        h1 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 2px; }
+        .date-big { font-size: 18px; color: #555; margin-top: 5px; }
+
+        /* Sekcje */
+        .section-title { background-color: #f2f2f2; padding: 8px; font-weight: bold; border-left: 5px solid #007bff; margin-top: 30px; margin-bottom: 15px; }
+
+        /* Tabela podsumowania */
+        .summary-box { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .kpi-card { width: 30%; border: 1px solid #ddd; padding: 15px; text-align: center; background-color: #fff; }
+        .kpi-value { font-size: 20px; font-weight: bold; color: #007bff; display: block; margin-bottom: 5px; }
+        .kpi-label { font-size: 12px; color: #777; text-transform: uppercase; }
+
+        /* Tabela metod płatności */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background-color: #fafafa; font-weight: bold; }
+        .text-right { text-align: right; }
+
+        /* Stopka */
+        .footer { margin-top: 50px; text-align: center; font-size: 11px; color: #999; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Raport Dzienny Sprzedaży</h1>
+        <div class="date-big">{{ data_raportu }}</div>
+    </div>
+
+    <div>
+        <strong>Kasjerzy na zmianie:</strong> {{ pracownicy }} <br>
+        <strong>Godziny aktywności:</strong> {{ godziny_pracy }}
+    </div>
+
+    <div class="section-title">PODSUMOWANIE FINANSOWE</div>
+    <div style="width: 100%; overflow: hidden;">
+        <div style="float:left; width: 32%; text-align:center; border:1px solid #ddd; padding:15px; margin-right:2%;">
+            <span class="kpi-value">{{ liczba_transakcji }}</span>
+            <span class="kpi-label">Liczba transakcji</span>
+        </div>
+        <div style="float:left; width: 32%; text-align:center; border:1px solid #ddd; padding:15px; margin-right:2%;">
+            <span class="kpi-value">{{ "%.2f"|format(srednia_wartosc) }} zł</span>
+            <span class="kpi-label">Śr. wartość koszyka</span>
+        </div>
+        <div style="float:left; width: 32%; text-align:center; border:1px solid #ddd; padding:15px; background-color:#e3f2fd;">
+            <span class="kpi-value">{{ "%.2f"|format(laczna_sprzedaz) }} zł</span>
+            <span class="kpi-label">Obrot całkowity (Brutto)</span>
+        </div>
+    </div>
+    <div style="clear:both;"></div>
+
+    <div class="section-title">ROZBICIE NA PŁATNOŚCI</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Metoda płatności</th>
+                <th class="text-right">Liczba transakcji</th>
+                <th class="text-right">Suma (PLN)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Gotówka</td>
+                <td class="text-right">{{ platnosci.gotowka_ilosc }}</td>
+                <td class="text-right">{{ "%.2f"|format(platnosci.gotowka) }} zł</td>
+            </tr>
+            <tr>
+                <td>Karta</td>
+                <td class="text-right">{{ platnosci.karta_ilosc }}</td>
+                <td class="text-right">{{ "%.2f"|format(platnosci.karta) }} zł</td>
+            </tr>
+            <tr>
+                <td>BLIK</td>
+                <td class="text-right">{{ platnosci.blik_ilosc }}</td>
+                <td class="text-right">{{ "%.2f"|format(platnosci.blik) }} zł</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">TOP 5 PRODUKTÓW</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:10%;">Miejsce</th>
+                <th>Nazwa produktu</th>
+                <th class="text-right">Sprzedana ilość</th>
+                <th class="text-right">Przychód z produktu</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in top_produkty %}
+            <tr>
+                <td>{{ loop.index }}.</td>
+                <td>{{ p.nazwa }}</td>
+                <td class="text-right">{{ p.ilosc }} szt.</td>
+                <td class="text-right">{{ "%.2f"|format(p.przychod) }} zł</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Raport wygenerowany automatycznie z systemu Coffee Seller.<br>
+        Data generowania: {{ teraz }}
+    </div>
+
+</body>
+</html>

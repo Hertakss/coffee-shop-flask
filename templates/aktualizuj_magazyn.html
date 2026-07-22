@@ -1,148 +1,39 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Aktualizacja Stanów</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background-color: #fff8f0;
-            color: #333;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
+{% extends "base.html" %}
 
-        .container {
-            width: 100%;
-            max-width: 900px;
-            background-color: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
+{% block content %}
+<div class="container" style="max-width:800px;">
+    <div class="card" style="border-left-color: var(--warning-color);">
+        <h1>Szybka inwentaryzacja</h1>
+        <p style="text-align:center; color:#666;">Wpisz nowe ilości i zapisz zmiany.</p>
 
-        h1 {
-            color: #d35400;
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        <form method="POST">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produkt</th>
+                        <th>Data Ważności</th>
+                        <th>Aktualna Ilość</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stany %}
+                    <tr>
+                        <td><strong>{{ item.nazwa }}</strong></td>
+                        <td style="color: #666;">{{ item.data_waznosci }}</td>
+                        <td>
+                            <input type="number" name="ilosc_{{ item.id_magazynu }}" value="{{ item.ilosc }}" min="0" style="width:100px; text-align:center; font-weight:bold; margin:0;">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
 
-        .alert {
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-        }
-        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+            <button type="submit" class="btn btn-success" style="width:100%; margin-top:20px; padding:15px; font-size:1.2rem;">Zapisz zmiany w magazynie</button>
+        </form>
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            vertical-align: middle;
-        }
-
-        th {
-            background-color: #e67e22; 
-            color: white;
-            text-align: left;
-        }
-
-
-        input[type="number"] {
-            width: 80px;
-            padding: 8px;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 1rem;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        input[type="number"]:focus {
-            border-color: #d35400;
-            outline: none;
-        }
-
-        .btn-save {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin-top: 20px;
-        }
-
-        .btn-save:hover {
-            transform: scale(1.02);
-            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
-        }
-
-        .btn-back {
-            display: inline-block;
-            margin-top: 20px;
-            text-decoration: none;
-            color: #7f8c8d;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <h1>Szybka aktualizacja</h1>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    <form method="POST">
-        <table>
-            <thead>
-                <tr>
-                    <th>Produkt</th>
-                    <th>Data Ważności</th>
-                    <th>Aktualna Ilość</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in stany %}
-                <tr>
-                    <td><strong>{{ item.nazwa }}</strong></td>
-                    <td style="color: #666;">{{ item.data_waznosci }}</td>
-                    <td>
-                        <input type="number" name="ilosc_{{ item.id_magazynu }}" value="{{ item.ilosc }}" min="0">
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        <button type="submit" class="btn-save">Zapisz zmiany w magazynie</button>
-    </form>
-
-    <div style="text-align: center;">
-        <a href="{{ url_for('dashboard_pracownik') }}" class="btn-back">Anuluj i wróć</a>
+        <div style="text-align: center; margin-top:20px;">
+            <a href="{{ url_for('dashboard_pracownik') }}" class="btn btn-secondary">Anuluj i wróć</a>
+        </div>
     </div>
 </div>
-
-</body>
-</html>
+{% endblock %}

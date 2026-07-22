@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom:20px;">
+    <a href="/dashboard/kasjer" class="btn btn-secondary">← Wróć</a>
+</div>
+
+<div class="card" style="border-left-color: var(--warning-color);">
+    <h1 style="color:var(--text-dark);">Zgłoś Reklamację</h1>
+
+    <div style="background: #fff3cd; padding: 20px; border-radius:10px; margin-bottom: 30px;">
+        <h3 style="margin-top:0;">Formularz zgłoszenia</h3>
+        <form method="POST">
+            <label>Numer Dokumentu (ID):</label>
+            <input type="number" name="id_faktury" placeholder="Wpisz ID lub wybierz z listy poniżej" required id="idInput">
+            
+            <label>Powód:</label>
+            <select name="powod">
+                <option value="Zwrot towaru">Zwrot towaru</option>
+                <option value="Błąd w zamówieniu">Błąd w zamówieniu (pomyłka kasjera)</option>
+                <option value="Wada produktu">Wada produktu / zła jakość</option>
+                <option value="Inne">Inne</option>
+            </select>
+
+            <label>Opis sytuacji:</label>
+            <textarea name="opis" rows="3" placeholder="Szczegóły..." required></textarea>
+
+            <button type="submit" class="btn btn-warning" style="width:100%;">Wyślij zgłoszenie</button>
+        </form>
+    </div>
+
+    <h3>Ostatnie transakcje</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Kwota</th>
+                <th>Akcja</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for t in transakcje %}
+        <tr>
+            <td><strong>#{{ t.id_faktury }}</strong></td>
+            <td>{{ t.data_wystawienia }}<br><small>{{ t.typ }}</small></td>
+            <td>{{ "%.2f"|format(t.kwota_brutto) }} zł</td>
+            <td>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('idInput').value='{{ t.id_faktury }}'; window.scrollTo(0,0);">
+                    Wybierz
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

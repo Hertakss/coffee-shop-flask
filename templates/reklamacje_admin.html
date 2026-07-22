@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom:20px;">
+    <a href="/dashboard/admin" class="btn btn-secondary">← Wróć do Panelu</a>
+</div>
+
+<div class="card">
+    <h1>Centrum Reklamacji</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID / Data</th>
+                <th>Szczegóły transakcji</th>
+                <th>Powód</th>
+                <th>Status</th>
+                <th>Decyzja</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reklamacje %}
+            <tr style="{{ 'background-color:#fff9f9' if r.status == 'Oczekująca' else '' }}">
+                <td>
+                    <strong>#{{ r.id_reklamacji }}</strong><br>
+                    <small>{{ r.data_zgloszenia }}</small>
+                </td>
+                <td>
+                    Dokument: #{{ r.id_faktury }}<br>
+                    Kwota: {{ "%.2f"|format(r.kwota_brutto) }} zł<br>
+                    <small>{{ r.typ }} ({{ r.metoda_platnosci }})</small>
+                </td>
+                <td>
+                    <strong>{{ r.powod }}</strong><br>
+                    {{ r.opis_szczegolowy }}
+                </td>
+                <td>
+                    <span class="badge badge-{{ 'warning' if r.status == 'Oczekująca' else 'success' if r.status == 'Przyjęta' else 'danger' }}">
+                        {{ r.status }}
+                    </span>
+                </td>
+                <td>
+                    {% if r.status == 'Oczekująca' %}
+                        <form action="{{ url_for('decyzja_reklamacji', id_reklamacji=r.id_reklamacji) }}" method="POST" style="display:flex; flex-direction:column; gap:5px;">
+                            <input type="text" name="komentarz_admina" placeholder="Komentarz..." style="margin:0; padding:5px;">
+                            <div style="display:flex; gap:5px;">
+                                <button type="submit" name="decyzja" value="Przyjęta" class="btn btn-success btn-sm" style="flex:1;">✔ OK</button>
+                                <button type="submit" name="decyzja" value="Odrzucona" class="btn btn-danger btn-sm" style="flex:1;">✖ NIE</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <strong>{{ r.status }}</strong><br>
+                        <small>{{ r.decyzja_admina }}</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center;">Brak zgłoszeń.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
